@@ -1,0 +1,147 @@
+Crowd Predictor - Beginner Connection Map
+========================================
+
+1) QUICK ENTRY POINTS
+---------------------
+Frontend start:
+- frontend/src/main.jsx
+  - Mounts React app
+  - Loads App component + global styles
+
+Backend start:
+- backend/server.js
+  - Loads env
+  - Connects MongoDB
+  - Mounts routes:
+    - /api/auth
+    - /api/admin
+    - /api/crowd
+
+
+2) PREDICTION FLOW (MOST IMPORTANT)
+-----------------------------------
+User clicks Predict -> frontend/src/App.jsx -> predictCrowd(payload)
+-> POST /api/crowd/predict
+-> backend/routes/crowdRoutes.js (/predict)
+-> computeSnapshot(placeName, date, time, lat, lng)
+   -> services called:
+      - backend/services/trafficService.js
+      - backend/services/weatherService.js
+      - backend/services/eventService.js
+      - backend/services/timeService.js
+      - backend/services/geocodeService.js (if lat/lng missing)
+-> final response:
+   {
+     crowdScore,
+     level,
+     breakdown: { traffic, weather, events, timeWeight },
+     location: { placeName, lat, lng }
+   }
+-> frontend stores it in result state
+-> frontend/src/components/PredictionResult.jsx renders cards
+
+
+3) INSIGHTS FLOW (DETAIL CHARTS)
+--------------------------------
+Card click on frontend -> App.jsx -> fetchCrowdInsights(payload)
+-> POST /api/crowd/insights
+-> backend/routes/crowdRoutes.js (/insights)
+-> builds:
+   - today/weekly/peak trends
+   - metric-specific detail blocks
+-> returned as insights JSON
+-> PredictionResult renders the selected metric details.
+
+
+4) LOCATION DATA FLOW
+---------------------
+A) Search famous places:
+- frontend calls GET /api/crowd/locations
+- backend route uses backend/services/locationService.js
+
+B) State/district/town dropdown options:
+- frontend calls GET /api/crowd/location-options
+- backend route uses backend/services/adminLocationService.js
+
+
+5) AUTH FLOW
+------------
+Frontend auth files:
+- frontend/src/auth/AuthPage.jsx
+- frontend/src/auth/authApi.js
+
+Backend auth route:
+- backend/routes/auth.js
+
+Key calls:
+- POST /api/auth/send-verification
+- POST /api/auth/verify
+- POST /api/auth/signup
+- POST /api/auth/signin (or /login)
+- GET /api/auth/me
+- POST /api/auth/logout
+
+Session/auth helpers:
+- backend/lib/auth.js
+
+
+6) ADMIN FLOW
+-------------
+Frontend:
+- frontend/src/auth/AdminPage.jsx
+
+Backend:
+- GET /api/admin/summary in backend/routes/admin.js
+- Uses auth + admin middleware from backend/lib/auth.js
+
+
+7) DATA + INFRA FILES
+---------------------
+Mongo:
+- backend/lib/db.js
+
+User store + admin bootstrap:
+- backend/lib/store.js
+
+Email OTP setup:
+- backend/config/mailer.js
+- backend/utils/otp.js
+
+
+8) ENVIRONMENT FILES
+--------------------
+Use:
+- backend/.env.example -> copy to backend/.env
+
+Important keys:
+- TOMTOM_KEY
+- WEATHER_KEY
+- PREDICTHQ_KEY
+- MONGODB_URI
+- MONGODB_DB_NAME
+- SMTP_HOST/PORT/USER/PASS/FROM
+- ADMIN_EMAIL / ADMIN_PASSWORD (optional bootstrap)
+
+
+9) BEGINNER DEBUG CHECKLIST
+---------------------------
+If Predict fails:
+1. backend is running and /api/health works
+2. frontend is running on 5173
+3. backend/.env exists and keys are set
+4. MongoDB is running
+5. open browser console + backend terminal logs
+
+If UI turns blank:
+1. open browser console and read first red error
+2. verify latest frontend build passes
+3. check recently edited component hooks/returns
+
+
+10) WHERE TO EDIT WHAT
+----------------------
+- UI layout/styles: frontend/src/components + frontend/src/styles.css
+- API request payload/handling: frontend/src/App.jsx
+- Add/change API endpoint: backend/routes/*.js
+- Change scoring logic: backend/services/*.js
+- Auth rules/session logic: backend/lib/auth.js and backend/routes/auth.js
