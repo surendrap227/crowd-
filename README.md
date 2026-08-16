@@ -8,6 +8,14 @@ This app predicts crowd level for a selected place and time by combining:
 - Event boost
 - Time weight
 
+## Concept of the solution
+The system combines real-time and contextual signals to estimate crowd level:
+1. User selects a place and time in the frontend.
+2. Backend collects traffic, weather, and event signals.
+3. A time-based weight is applied to reflect hourly crowd behavior.
+4. Signals are merged into one `crowdScore`.
+5. Score is classified into a readable crowd level and returned with a breakdown.
+
 It includes:
 - Frontend: React + Vite UI
 - Backend: Node + Express API
